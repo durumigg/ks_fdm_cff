@@ -37,6 +37,9 @@ class Panel(ScreenPanel):
         enabled = []
         for item in items:
             key = list(item)[0]
+            if key == "more cutter" or key == "more linc_extruder_cal":
+                logging.info(f"custom exception >> {key}")
+                continue
             if not self.evaluate_enable(item[key]['enable']):
                 logging.debug(f"X > {key}")
                 continue

@@ -15,6 +15,7 @@ gi.require_version("Gtk", "3.0")
 class Panel(ScreenPanel):
     def __init__(self, screen, title, **kwargs):
         super().__init__(screen, title or "CUT Panel")
+        self.test_flag = True
         self.labels = {}
         self.settings = {
             "cut_speed": 10,
@@ -133,7 +134,7 @@ class Panel(ScreenPanel):
         acc = self.settings.get("cut_accel", 500)
         cmd = f"CUT R={distance * direction} S={spd} A={acc}"
         self._screen._ws.klippy.gcode_script(cmd)
-        self.update_position_label()
+        #self.update_position_label()
 
     def send_cut_absolute_move_btn(self, widget):
         value = self.settings.get("cut_distance", 1)
@@ -144,10 +145,10 @@ class Panel(ScreenPanel):
         acc = self.settings.get("cut_accel", 500)
         cmd = f"CUT D={value} S={spd} A={acc}"
         self._screen._ws.klippy.gcode_script(cmd)
-        self.update_position_label()
+        #self.update_position_label()
     
     def cutter_homing(self, widget):
-        script = "CUT HOME=1"
+        script = "CUT HOME=1\nCUT HOME=1"
         self._screen._ws.klippy.gcode_script(script)
 
     def update_position_label(self):
@@ -156,3 +157,11 @@ class Panel(ScreenPanel):
             self.labels["cut_pos"].set_text(f"Position: {cutter_pos:.2f}")
         except Exception as e:
             self.labels["cut_pos"].set_text("Position: --")
+            
+    def process_update(self, action, data):
+        if action != "notify_status_update":
+            return
+        if "gcode_macro _EXT_AXIS_STA" in data and "cutter_pos" in data["gcode_macro _EXT_AXIS_STA"]:
+            cutter_pos = data["gcode_macro _EXT_AXIS_STA"]["cutter_pos"]
+            self.labels["cut_pos"].set_text(f"Position: {cutter_pos:.2f}")
+            #logging.info(f"Cutter position updated: {cutter_pos:.2f}")

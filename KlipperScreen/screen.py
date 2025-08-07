@@ -298,6 +298,8 @@ class KlipperScreen(Gtk.Window):
                 "manual_probe": ['is_active'],
                 "screws_tilt_adjust": ['results', 'error'],
                 "gcode_macro _EXT_AXIS_STA": ['cutter_pos'],
+                "gcode_macro _USER_VARIABLE": ['rot_dist_t0'],
+                "save_variables": ['variables'],
             }
         }
         for extruder in self.printer.get_tools():
@@ -1146,6 +1148,8 @@ class KlipperScreen(Gtk.Window):
             'exclude_object',
             'manual_probe',
             'gcode_macro _EXT_AXIS_STA',
+            'gcode_macro _USER_VARIABLE',
+            'save_variables',
             *self.printer.get_tools(),
             *self.printer.get_heaters(),
             *self.printer.get_temp_sensors(),

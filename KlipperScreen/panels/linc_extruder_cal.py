@@ -141,7 +141,7 @@ class Panel(ScreenPanel):
         self.labels["calibration_toolnum"] = Gtk.Label(label=f"T: {self.settings['calibration_toolnum']}")
         self.labels["calibration_lengcmd"] = Gtk.Label(label=f"cmd: {self.settings['calibration_lengcmd']}")
         self.labels["calibration_lengact"] = Gtk.Label(label=f"act: {self.settings['calibration_lengact']}")
-        self.labels["calibration_currentrev"] = Gtk.Label(label=f"at: {self.settings['calibration_currentrev']}")
+        self.labels["calibration_currentrev"] = Gtk.Label(label=f"{self.settings['calibration_currentrev']}")
 
         # 이벤트 연결은 각 버튼 따로
         btns[0].connect("clicked", self.show_keypad, "distance")
@@ -151,8 +151,8 @@ class Panel(ScreenPanel):
         btns[4].connect("clicked", self.show_keypad, "actlength")
         btns[5].connect("clicked", self.move_relative, 1)
         btns[6].connect("clicked", self.send_cut_absolute_move_btn)
-        btns[7].connect("clicked", self.send_cut_absolute_move_btn)
-        btns[8].connect("clicked", self.send_cut_absolute_move_btn)
+        btns[7].connect("clicked", self.send_current_rotation_distance)
+        btns[8].connect("clicked", self.send_rotation_dist)
 
         # 3열씩 나열
         #for i, btn in enumerate(btns):
@@ -172,7 +172,7 @@ class Panel(ScreenPanel):
         right.attach(self.labels["calibration_lengact"], 4, 3, 2, 1)
         
         right.attach(btns[7], 0, 4, 2, 1) #actual
-        right.attach(btns[8], 4, 4, 2, 1) #actual
+        right.attach(btns[8], 4, 4, 2, 1) #apply
         right.attach(self.labels["calibration_currentrev"], 2, 4, 2, 1)
 
         return right
@@ -341,3 +341,28 @@ class Panel(ScreenPanel):
         if self._show_heater_power and power:
             new_label_text += f" {power * 100:.0f}%"
         find_widget(self.extruder_buttons[extruder], Gtk.Label).set_text(new_label_text)
+        
+    def send_rotation_dist(self, widget):
+        toolnum = self.settings["calibration_toolnum"]
+        cmdleng = self.settings['calibration_lengcmd']
+        actleng = self.settings['calibration_lengact']
+        tool_number = f"Tool number:\t\t{toolnum}\n"
+        command_length = f"Command length:\t{cmdleng}\n"
+        actual_length = f"Actual length:\t\t{actleng}\n"
+
+            
+        script = f"CHANGE_ROTATION_DISTANCE TOOLNUM={toolnum} CMDDIST={cmdleng} REALDIST={actleng}"
+        #logging.info(f"############## no xyz~~ {script}")
+    
+        test3 = self._screen._confirm_send_action(
+            widget,
+            _("\tApply?") + f"\n\nChange Extruder Rotation\n\n" + tool_number + command_length + actual_length,
+            "printer.gcode.script",
+            {"script": script}
+        )
+        
+    def send_current_rotation_distance(self, widget):
+        #current_rotation = self._printer.get_stat("gcode_macro _USER_VARIABLE", "rot_dist_t0")
+        current_rotation = self._printer.get_stat("save_variables", "variables").get('rot_dist_t0')
+        self.labels["calibration_currentrev"].set_text(f"{current_rotation:.2f}")
+        #logging.info(f"Current rotation distance for T0: {current_rotation}")
